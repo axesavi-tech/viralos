@@ -733,3 +733,6 @@ textarea[data-dna]{field-sizing:content;overflow:hidden;resize:vertical;min-heig
 .kw-hero h2{margin-top:0}.kw-run{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.kw-foot{margin-top:8px}
 .jx-paths{display:flex;gap:4px;margin:0 0 12px;padding:6px;border-radius:999px;background:var(--vx-card,#fff);border:1px solid var(--vx-line,#e6e4de);width:max-content;max-width:100%}
 .kw-grid>.vx-card{margin:0!important}.kw-grid{align-items:stretch}
+/* Release 1: "Show all templates" switch beside the gallery filters */
+.kv-all{display:inline-flex;align-items:center;gap:.4em;margin-left:auto;font-size:.85em;opacity:.8;cursor:pointer}
+.kv-all input{accent-color:#B9FA70}
