@@ -3,6 +3,19 @@ import {staticFile, continueRender, delayRender} from 'remotion';
 
 type Face = {family: string; file: string; weight: string; style?: 'normal' | 'italic'};
 
+/** The seven Indian scripts Kathavi writes in (Hindi and Marathi share Devanagari; Hinglish is Latin). */
+export const INDIC = [
+  {name: 'Devanagari', file: 'devanagari'}, {name: 'Bengali', file: 'bengali'}, {name: 'Oriya', file: 'oriya'}, {name: 'Tamil', file: 'tamil'},
+  {name: 'Telugu', file: 'telugu'}, {name: 'Kannada', file: 'kannada'}, {name: 'Gujarati', file: 'gujarati'},
+];
+const SERIF = /Cormorant|Playfair|Serif|Caslon|Fraunces|Yeseva|DM Serif|Instrument Serif/i;
+/** CSS/canvas font stack: the template's face first, then the matching Noto face for any Indian script in the text. */
+export const stack = (family: string) => {
+  const serif = SERIF.test(family);
+  const indic = INDIC.flatMap((s) => (serif ? [`"Noto Serif ${s.name}"`, `"Noto Sans ${s.name}"`] : [`"Noto Sans ${s.name}"`]));
+  return [`"${family}"`, ...indic, serif ? 'serif' : 'sans-serif'].join(', ');
+};
+
 const F = (family: string, file: string, weight: string, style: 'normal' | 'italic' = 'normal'): Face => ({family, file, weight, style});
 
 export const FACES: Face[] = [
@@ -35,6 +48,8 @@ export const FACES: Face[] = [
   F('Manrope', 'manrope-latin-500-normal.woff2', '500'),
   F('Manrope', 'manrope-latin-700-normal.woff2', '700'),
   F('Yeseva One', 'yeseva-one-latin-400-normal.woff2', '400'),
+  // Release 2 "Bharat Voice": every Indian script, in a serif and a sans that sit beside the Latin display faces
+  ...INDIC.flatMap((s) => (['sans', 'serif'] as const).flatMap((k) => ['400', '700'].map((w) => F(`Noto ${k === 'sans' ? 'Sans' : 'Serif'} ${s.name}`, `noto-${k}-${s.file}-${s.file}-${w}-normal.woff2`, w)))),
 ];
 
 let loading: Promise<void> | null = null;

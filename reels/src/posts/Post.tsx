@@ -1,4 +1,5 @@
 import React, {useEffect, useState} from 'react';
+import {stack} from '../engine/fonts';
 import {AbsoluteFill, continueRender, delayRender} from 'remotion';
 import {fit, type FontSpec} from '../engine/fit';
 import {alpha, isDark} from '../engine/color';
@@ -15,11 +16,11 @@ type TextProps = {text: string; font: FontSpec; x: number; y: number; w: number;
 const Txt: React.FC<TextProps> = ({text, font, x, y, w, h, max, min, lines = 4, color, align = 'left', valign = 'top', style}) => {
   const f = fit(text, font, {w, h}, max, min ?? Math.max(16, Math.round(max * 0.45)), lines);
   if (f.overflow) console.log('QA_OVERFLOW ' + text);
-  const lh = f.size * font.lineHeight;
+  const lh = f.size * f.lineHeight;
   const top = valign === 'bottom' ? h - f.height : valign === 'center' ? (h - f.height) / 2 : 0;
   return (
     <div style={{position: 'absolute', left: x, top: y, width: w, height: h, ...style}}>
-      <div style={{position: 'absolute', left: 0, right: 0, top, fontFamily: `"${font.family}"`, fontWeight: font.weight as any, fontStyle: font.style ?? 'normal', fontSize: f.size, lineHeight: `${lh}px`, letterSpacing: font.tracking ? `${font.tracking}em` : undefined, color, textAlign: align, whiteSpace: 'pre'}}>
+      <div style={{position: 'absolute', left: 0, right: 0, top, fontFamily: stack(font.family), fontWeight: f.weight as any, fontStyle: font.style ?? 'normal', fontSize: f.size, lineHeight: `${lh}px`, letterSpacing: f.tracking ? `${f.tracking}em` : undefined, color, textAlign: align, whiteSpace: 'pre'}}>
         {f.lines.map((l, i) => <div key={i}>{l}</div>)}
       </div>
     </div>
@@ -62,7 +63,7 @@ const BrandMark: React.FC<{c: Ctx; color: string; x?: number; y?: number; align?
 const Counter: React.FC<{c: Ctx; color: string}> = ({c, color}) =>
   c.n > 1 ? <Txt text={`${c.i + 1} / ${c.n}`} font={c.t.fonts.label} x={c.W - c.M - 140} y={c.top} w={140} h={40} max={c.t.scale.label} lines={1} color={color} align="right" /> : null;
 const Pill: React.FC<{c: Ctx; text: string; x: number; y: number; bg: string; fg: string; size?: number; center?: boolean}> = ({c, text, x, y, bg, fg, size = 30, center}) => (
-  <div style={{position: 'absolute', left: x, top: y, transform: center ? 'translateX(-50%)' : undefined, background: bg, color: fg, borderRadius: c.t.cta === 'block' ? 6 : 999, padding: `${Math.round(size * 0.6)}px ${Math.round(size * 1.2)}px`, fontFamily: `"${c.t.fonts.label.family}"`, fontWeight: c.t.fonts.label.weight as any, fontSize: size, letterSpacing: '0.06em', textTransform: 'uppercase', whiteSpace: 'nowrap'}}>{text}</div>
+  <div style={{position: 'absolute', left: x, top: y, transform: center ? 'translateX(-50%)' : undefined, background: bg, color: fg, borderRadius: c.t.cta === 'block' ? 6 : 999, padding: `${Math.round(size * 0.6)}px ${Math.round(size * 1.2)}px`, fontFamily: stack(c.t.fonts.label.family), fontWeight: c.t.fonts.label.weight as any, fontSize: size, letterSpacing: '0.06em', textTransform: 'uppercase', whiteSpace: 'nowrap'}}>{text}</div>
 );
 const Scrim: React.FC<{from?: number; to?: number; dir?: 'bottom' | 'top'}> = ({from = 0.35, to = 0.82, dir = 'bottom'}) => (
   <AbsoluteFill style={{background: `linear-gradient(to ${dir}, rgba(0,0,0,0) ${from * 100}%, rgba(0,0,0,${to}) 100%)`}} />
