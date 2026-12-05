@@ -2,7 +2,9 @@ import "server-only";
 
 const V = () => process.env.META_GRAPH_VERSION || "v23.0";
 const G = (p: string) => `https://graph.facebook.com/${V()}/${p.replace(/^\//, "")}`;
-export const META_SCOPES = ["instagram_basic", "instagram_content_publish", "pages_show_list", "pages_read_engagement", "business_management", "ads_management", "ads_read"];
+export const META_SCOPES = ["instagram_basic", "instagram_content_publish", "pages_show_list", "pages_read_engagement", "business_management", "ads_management", "ads_read",
+  // Release 2: WhatsApp catalogue sync needs catalog_management. Add it here (META_EXTRA_SCOPES) once Meta's App Review approves it.
+  ...String(process.env.META_EXTRA_SCOPES || "").split(",").map((s) => s.trim()).filter((s) => /^[a-z_]{3,40}$/.test(s))];
 
 export function metaConfigured() { return !!(process.env.META_APP_ID && process.env.META_APP_SECRET); }
 export function oauthUrl(redirect: string, state: string) {

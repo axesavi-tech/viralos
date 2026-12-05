@@ -55,7 +55,25 @@ Copy `.env.example` and fill it in. `VX_SERVER_SECRET` must match the hash in th
 ## Store plug-ins
 Product Catalogue → Your stores. Each platform has its own adapter in `lib/commerce.ts` (`connect`, `list`, `update`). To add another platform, add one adapter and its key to `PROVIDERS`, and allow it in the `vx_connections.provider` check constraint. Keys are encrypted with AES-256-GCM before they are stored, and nothing is written to a store without the user's approval.
 
+## Releases 1–2 (2027 rebuild)
+- **R1 Product-True** (`lib/fidelity/`): every AI image made from a product photo is checked against it (CIEDE2000 colour,
+  weave texture, pattern direction, plus a Claude vision judge); failed images cannot be approved or published without an
+  owner's written override; **Lock product** composites the real product into the scene. Brand memory
+  (`lib/brandMemory.ts`) learns from approvals, edits and rules. 100 curated templates (`scripts/curate-templates.mjs`).
+  Design-partner codes and product analytics (`vx_release_metrics`).
+- **R2 Bharat Voice** (`lib/lang.ts`, `lib/transcreate.ts`): Hinglish, Hindi, Marathi, Tamil, Telugu, Bengali, Odia, Kannada,
+  Gujarati for copy (transcreated, script-checked), voice (Eleven v3) and rendered reels/posts (Noto fonts).
+  Festive & wedding planner (`lib/festive.ts`, sourced dates to Jun 2028). WhatsApp Status, click-to-chat and catalogue
+  (`lib/whatsapp.ts`). Shopify App Store app (`lib/shopifyApp.ts`, `app/api/shopify/*`, `shopify.app.toml`).
+- Studio: `public/studio/release.js`, `bharat-fonts.js`, `curated.js`. Deploy: `infra/aws/release/README.md`.
+
 ## Tests
+```
+npm run test:unit      # fidelity, languages, festive, channels, memory, payments, stores
+npm run test:db        # every migration on a real Postgres + row-level security checks
+npm run test:browser   # canvas font shim pixel test + studio end to end (needs Chrome)
+cd reels && npm test && npx tsx scripts/indic-qa.mts   # reel engine + nine-language render QA
+```
 ```
 npm ci
 node --conditions=react-server --import tsx tests/unit.test.mts

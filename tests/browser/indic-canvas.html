@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>Indic canvas shim test</title>
+<style>
+@font-face{font-family:"Noto Serif Oriya";src:url(/reels/public/fonts/noto-serif-oriya-oriya-400-normal.woff2)}
+@font-face{font-family:"Noto Sans Tamil";src:url(/reels/public/fonts/noto-sans-tamil-tamil-400-normal.woff2)}
+@font-face{font-family:"Noto Serif Devanagari";src:url(/reels/public/fonts/noto-serif-devanagari-devanagari-400-normal.woff2)}
+@font-face{font-family:"Cormorant Garamond";src:url(/reels/public/fonts/cormorant-garamond-latin-400-normal.woff2)}
+</style>
+<pre id="out">running</pre>
+<script>
+// draw with the raw setter (no shim) before the shim loads
+const raw = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'font');
+const draw = (font, text, useRaw) => { const c = document.createElement('canvas'); c.width = 600; c.height = 120; const g = c.getContext('2d');
+  if (useRaw) raw.set.call(g, font); else g.font = font; g.fillStyle = '#000'; g.fillText(text, 10, 80); return { data: c.toDataURL(), font: useRaw ? raw.get.call(g) : g.font }; };
+</script>
+<script src="/public/studio/bharat-fonts.js"></script>
+<script>
+(async () => {
+  const cases = [["Oriya", "ସମ୍ବଲପୁରୀ", '400 48px "Cormorant Garamond", serif', '400 48px "Noto Serif Oriya"'],
+                 ["Tamil", "கைத்தறி", '400 48px Manrope, sans-serif', '400 48px "Noto Sans Tamil"'],
+                 ["Devanagari", "दिवाली", '400 48px "Cormorant Garamond", serif', '400 48px "Noto Serif Devanagari"']];
+  await Promise.all([...document.fonts].map((f) => f.load().catch(() => null)));
+  const res = {};
+  for (const [name, text, tpl, noto] of cases) {
+    const shim = draw(tpl, text, false), noShim = draw(tpl, text, true), direct = draw(noto, text, true);
+    res[name] = { shimMatchesNoto: shim.data === direct.data, differsWithoutShim: shim.data !== noShim.data, fontString: shim.font };
+  }
+  const latin = draw('400 48px "Cormorant Garamond", serif', "Iraaya", false).data === draw('400 48px "Cormorant Garamond", serif', "Iraaya", true).data;
+  document.getElementById('out').textContent = 'RESULT ' + JSON.stringify({ res, latinUnchanged: latin });
+})();
+</script>

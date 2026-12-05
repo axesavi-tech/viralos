@@ -6,7 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "npm run test:unit && npm run test:db && npm run test:browser",
+    "test:unit": "node --conditions=react-server --import tsx tests/unit.test.mts && node --conditions=react-server --import tsx tests/video.test.mts && node --conditions=react-server --import tsx --test tests/fidelity.test.mts tests/r1.test.mts tests/lang.test.mts tests/festive.test.mts tests/channels.test.mts",
+    "test:db": "bash tests/db/run.sh",
+    "test:browser": "node --conditions=react-server --import tsx --test tests/browser/indic-canvas.test.mts tests/browser/studio.e2e.test.mts",
+    "curate": "node scripts/curate-templates.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -14,11 +19,13 @@
     "next": "^15.5.29",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "sharp": "^0.34.5"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
+    "puppeteer-core": "^26.0.0",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3"
   }

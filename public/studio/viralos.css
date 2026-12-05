@@ -733,3 +733,24 @@ textarea[data-dna]{field-sizing:content;overflow:hidden;resize:vertical;min-heig
 .kw-hero h2{margin-top:0}.kw-run{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.kw-foot{margin-top:8px}
 .jx-paths{display:flex;gap:4px;margin:0 0 12px;padding:6px;border-radius:999px;background:var(--vx-card,#fff);border:1px solid var(--vx-line,#e6e4de);width:max-content;max-width:100%}
 .kw-grid>.vx-card{margin:0!important}.kw-grid{align-items:stretch}
+/* Release 1: "Show all templates" switch beside the gallery filters */
+.kv-all{display:inline-flex;align-items:center;gap:.4em;margin-left:auto;font-size:.85em;opacity:.8;cursor:pointer}
+.kv-all input{accent-color:#B9FA70}
+/* Releases 1-2: product check, languages, festive calendar */
+.kv-dlg{border:1px solid var(--vx-line);border-radius:16px;padding:0;max-width:min(560px,94vw);width:100%;background:var(--vx-panel);color:var(--vx-ink);color-scheme:var(--vx-cs,light);font-family:var(--vx-body,inherit);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.kv-dlg input[type=text],.kv-dlg input[type=tel],.kv-dlg input[type=number],.kv-dlg select{background:var(--vx-bg);color:var(--vx-ink);border:1px solid var(--vx-line);border-radius:10px;padding:8px 10px;font:inherit}
+.kv-dlg h2,.kv-dlg h3,.kv-dlg b{color:var(--vx-ink)}.kv-dlg .vx-muted{color:var(--vx-mute)}
+.kv-dlg.wide{max-width:min(920px,96vw)}
+.kv-dlg::backdrop{background:rgba(17,17,19,.55)}
+.kv-dlg-in{padding:20px 22px;max-height:88vh;overflow:auto}
+.kv-box{border:1px solid var(--vx-line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.kv-sbs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.kv-sbs figure{margin:0}.kv-sbs img{width:100%;aspect-ratio:4/5;object-fit:contain;background:var(--vx-soft);border-radius:10px}
+.kv-sbs figcaption{font-size:.8em;opacity:.7;margin-top:4px;text-align:center}
+.kv-sw{display:inline-block;width:18px;height:18px;border-radius:4px;margin-right:3px;vertical-align:middle;border:1px solid rgba(0,0,0,.15)}
+.kv-langs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.kv-lang{display:flex;gap:6px;align-items:baseline;border:1px solid var(--vx-line);border-radius:10px;padding:8px 10px;cursor:pointer}
+.kv-pre{white-space:pre-wrap;margin:4px 0}
+.kv-checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 12px;font-size:.92em}
+.vx-chip.bad{background:#fbe3e0;color:#8a1c12}.vx-chip.warn{background:#fdf0d5;color:#7a4b00}
+@media (max-width:640px){.kv-sbs{grid-template-columns:1fr}}

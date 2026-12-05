@@ -4,3 +4,6 @@ node_modules
 .env
 *.tsbuildinfo
 .vercel
+
+# deploy secrets
+infra/aws/release/release.env
