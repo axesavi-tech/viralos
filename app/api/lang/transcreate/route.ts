@@ -34,7 +34,7 @@ export const POST = route(async (req: Request) => {
   let results;
   try {
     results = await transcreate({ source, from, to, brand, keep, tone: String(b.tone || "").slice(0, 200) || undefined, occasion: String(b.occasion || "").slice(0, 80) || undefined, product: String(b.product || "").slice(0, 200) || undefined },
-      async (prompt) => (await complete(model, [{ role: "user", content: prompt }], { maxTokens: 2500, system, timeoutMs: 24000 })).text);
+      async (prompt, timeoutMs) => (await complete(model, [{ role: "user", content: prompt }], { maxTokens: 2500, system, timeoutMs })).text);
   } catch (e) { for (const ch of Object.values(charges)) await refund(c, ch.ref); throw e; }
   const delivered = results.filter((r) => r.copy && !r.problems.length);
   for (const r of results) if (!(r.copy && !r.problems.length)) await refund(c, charges[r.language].ref);

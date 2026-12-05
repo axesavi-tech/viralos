@@ -33,14 +33,14 @@ export async function loadImage(c: Ctx, url: string): Promise<Buffer> {
 }
 
 /** Claude looks at both images and returns where the product is and what changed. Small JPEGs keep it fast and cheap. */
-export function visionJudge(c: Ctx) {
+export function visionJudge(c: Ctx, timeoutMs = 20000) {
   return async (original: Buffer, generated: Buffer): Promise<JudgeResult | null> => {
     if (!process.env.ANTHROPIC_API_KEY) return null;
     const s = await settings(c);
     const model = s.providers.vision_model || s.providers.text_model || "claude-sonnet-5-5";
     const small = (b: Buffer) => sharp(b).rotate().resize(1024, 1024, { fit: "inside", withoutEnlargement: true }).jpeg({ quality: 82 }).toBuffer();
     const [o, g] = await Promise.all([small(original), small(generated)]);
-    const r = await complete(model, toMessages(JUDGE_PROMPT, [{ media_type: "image/jpeg", data: o.toString("base64") }, { media_type: "image/jpeg", data: g.toString("base64") }]), { maxTokens: 700, timeoutMs: 20000 });
+    const r = await complete(model, toMessages(JUDGE_PROMPT, [{ media_type: "image/jpeg", data: o.toString("base64") }, { media_type: "image/jpeg", data: g.toString("base64") }]), { maxTokens: 700, timeoutMs });
     try { return parseJudge(parseJSON(r.text)); } catch { return null; }
   };
 }

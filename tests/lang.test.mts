@@ -112,3 +112,13 @@ test("transcreation: a dropped brand name is caught", async () => {
     async () => JSON.stringify({ hi: { headline: "इराया", caption: "इराया की साड़ियाँ।" } }), 1);
   assert.ok(r[0].problems.some((p) => /must stay exactly/.test(p.issue)));
 });
+
+test("transcreation: no retry starts unless 8 s are left inside the 27 s budget", async () => {
+  const T = await import("../lib/transcreate.ts");
+  let clock = 0; const timeouts: number[] = [];
+  const write = async (_p: string, t: number) => { timeouts.push(t); clock += 21_000; return JSON.stringify({ hi: { headline: "Iraaya Diwali", caption: "Plain English, wrong language." } }); };
+  const r = await T.transcreate({ source: { headline: "Iraaya", caption: "x" }, from: "en", to: ["hi"], brand: "Iraaya", keep: [] }, write, 2, 27_000, () => clock);
+  assert.equal(r[0].attempts, 1, "after a 21 s attempt only 6 s remain: no retry");
+  assert.ok(r[0].problems.length > 0);
+  assert.equal(timeouts[0], 20_000, "each call is capped at 20 s");
+});
