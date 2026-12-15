@@ -8,7 +8,7 @@ export default function Respond({ token }: { token: string }) {
   const [d, setD] = useState<any>(null); const [err, setErr] = useState(""); const [q, setQ] = useState(0);
   const [rec, setRec] = useState(false); const [secs, setSecs] = useState(0); const [sending, setSending] = useState(false);
   const [heard, setHeard] = useState<string[]>([]); const [text, setText] = useState(""); const [finished, setFinished] = useState(false);
-  const mr = useRef<MediaRecorder | null>(null); const chunks = useRef<Blob[]>([]); const t0 = useRef(0); const timer = useRef<any>(null);
+  const mr = useRef<MediaRecorder | null>(null); const holding = useRef(false); const chunks = useRef<Blob[]>([]); const t0 = useRef(0); const timer = useRef<any>(null);
   const url = `/api/interview/${encodeURIComponent(token)}`;
 
   useEffect(() => { fetch(url).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error); setD(j); setFinished(j.done); const a = new Set<number>(j.answered || []); let i = 0; while (a.has(i) && i < j.questions.length - 1) i++; setQ(i); }).catch((e) => setErr(e.message || "This link does not work.")); }, [url]);
@@ -18,6 +18,8 @@ export default function Respond({ token }: { token: string }) {
     setErr("");
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      // let go before the microphone was ready (or the permission prompt took a while): don't record at all
+      if (!holding.current) { stream.getTracks().forEach((t) => t.stop()); setErr("Hold the button while you speak."); return; }
       const type = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4"].find((t) => (window as any).MediaRecorder?.isTypeSupported?.(t)) || "";
       const m = new MediaRecorder(stream, type ? { mimeType: type } : undefined); chunks.current = [];
       m.ondataavailable = (e) => e.data.size && chunks.current.push(e.data);
@@ -46,7 +48,7 @@ export default function Respond({ token }: { token: string }) {
   return <main className="rs" lang={d.language}>
     <p className="rs-tag">{q + 1} / {d.questions.length}</p>
     <h1>{d.questions[q]}</h1>
-    <button className={"rs-mic" + (rec ? " on" : "")} disabled={sending} onPointerDown={(e) => { e.preventDefault(); if (!rec) start(); }} onPointerUp={() => rec && stop()} onPointerLeave={() => rec && stop()} onContextMenu={(e) => e.preventDefault()} aria-label={rec ? u.stop : u.record}>
+    <button className={"rs-mic" + (rec ? " on" : "")} disabled={sending} onPointerDown={(e) => { e.preventDefault(); holding.current = true; if (!rec) start(); }} onPointerUp={() => { holding.current = false; if (rec) stop(); }} onPointerLeave={() => { holding.current = false; if (rec) stop(); }} onContextMenu={(e) => e.preventDefault()} aria-label={rec ? u.stop : u.record}>
       <span>{rec ? `${Math.ceil(MAX - secs)}s` : "●"}</span></button>
     <p className="rs-muted">{sending ? "…" : rec ? u.stop : u.record}</p>
     {heard.map((h, i) => <blockquote key={i}>{h}</blockquote>)}

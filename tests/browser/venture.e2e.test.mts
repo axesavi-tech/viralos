@@ -148,6 +148,7 @@ test("Venture Room and respondent page work end to end", { skip: (!CHROME && "Ch
     if (process.env.SHOTS) await phone.screenshot({ path: process.env.SHOTS + "/respondent.png" });
     const mic = await phone.$(".rs-mic"); const box = (await mic!.boundingBox())!;
     await phone.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await phone.mouse.down();
+    await phone.waitForSelector(".rs-mic.on", { timeout: 15000 }); // the microphone is really recording
     await new Promise((r) => setTimeout(r, 1800));
     await phone.mouse.up();
     await phone.waitForFunction(() => document.body.innerText.includes("creased by lunch"), { timeout: 15000 });
