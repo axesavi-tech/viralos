@@ -1,4 +1,5 @@
 import React from 'react';
+import {stack} from '../engine/fonts';
 import {AbsoluteFill, Sequence, useCurrentFrame} from 'remotion';
 import {AnimatedText} from './Text';
 import {MediaBox} from './Media';
@@ -107,7 +108,7 @@ const Magazine: React.FC<{c: SceneCtx}> = ({c}) => {
         <AnimatedText text={c.spec.brand.name} font={{...t.fonts.display, tracking: -0.02}} w={936} h={230} maxSize={t.scale.hero} minSize={90} maxLines={1} color="#FFFFFF" anim="fade" align="center" style={{left: 72}} />
       </div>
       <div style={{position: 'absolute', left: SAFE.left, top: 470, right: SAFE.right, height: 3, background: '#FFFFFF', transform: `scaleX(${mast})`, transformOrigin: 'left'}} />
-      <div style={{position: 'absolute', left: SAFE.left, top: 486, fontFamily: `"${t.fonts.label.family}"`, fontWeight: 700, fontSize: 22, letterSpacing: '0.2em', color: '#FFF', opacity: mast}}>
+      <div style={{position: 'absolute', left: SAFE.left, top: 486, fontFamily: stack(t.fonts.label.family), fontWeight: 700, fontSize: 22, letterSpacing: '0.2em', color: '#FFF', opacity: mast}}>
         {`ISSUE ${String(c.index + 1).padStart(2, '0')}  ·  ${(c.spec.brand.tagline ?? 'The edit').toUpperCase()}`}
       </div>
       <Stack c={c} x={SAFE.left} y={980} w={W0 - 60} h={1480 - 980} ink="#FFFFFF" muted="rgba(255,255,255,0.88)" valign="bottom" />
@@ -175,7 +176,7 @@ const Floating: React.FC<{c: SceneCtx}> = ({c}) => {
         </svg>
       ) : null}
       {isOffer ? (
-        <div style={{position: 'absolute', left: 620, top: 250, transform: `rotate(-8deg) scale(${0.6 + 0.4 * prog(f, 10, 14, 'pop')})`, background: c.p.accent, color: c.p.onAccent, borderRadius: 999, padding: '22px 38px', fontFamily: `"${c.theme.fonts.display.family}"`, fontWeight: 700, fontSize: 52}}>
+        <div style={{position: 'absolute', left: 620, top: 250, transform: `rotate(-8deg) scale(${0.6 + 0.4 * prog(f, 10, 14, 'pop')})`, background: c.p.accent, color: c.p.onAccent, borderRadius: 999, padding: '22px 38px', fontFamily: stack(c.theme.fonts.display.family), fontWeight: 700, fontSize: 52}}>
           {c.scene.eyebrow ?? 'Offer'}
         </div>
       ) : null}
@@ -225,7 +226,7 @@ const SwissGrid: React.FC<{c: SceneCtx}> = ({c}) => {
     <AbsoluteFill>
       {mm ? <MediaBox media={mm} anim={mediaAnimFor(c)} dur={c.dur} style={{left: 180, top: 780, width: 720, height: 620, clipPath: `inset(0 ${100 - g * 100}% 0 0)`}} intensity={c.spec.intensity} seed={c.index} /> : null}
       <div style={{position: 'absolute', left: 180, top: 740, width: 180 * g, height: 18, background: c.p.accent}} />
-      <div style={{position: 'absolute', left: SAFE.left, top: 1380, fontFamily: `"${c.theme.fonts.label.family}"`, fontWeight: 700, fontSize: 64, color: c.p.accent}}>{String(c.index + 1).padStart(2, '0')}</div>
+      <div style={{position: 'absolute', left: SAFE.left, top: 1380, fontFamily: stack(c.theme.fonts.label.family), fontWeight: 700, fontSize: 64, color: c.p.accent}}>{String(c.index + 1).padStart(2, '0')}</div>
       <Stack c={{...c, scene: {...c.scene, body: undefined}}} x={SAFE.left} y={262} w={W0} h={mm ? 470 : 1000} hero={!mm} />
       {c.scene.body ? (
         <AnimatedText text={c.scene.body} font={c.theme.fonts.body} w={540} h={110} maxSize={c.theme.scale.body} minSize={26} maxLines={3} color={c.p.muted} anim="slideIn" start={14} style={{left: 360, top: 1370}} />
@@ -244,7 +245,7 @@ const Sticker: React.FC<{c: SceneCtx}> = ({c}) => {
       <div style={{position: 'absolute', left: 140, top: 330, width: 760, height: 780, background: '#111', transform: `translate(18px,18px) rotate(${rot}deg) scale(${g})`}} />
       <MediaBox media={m(c)} anim={mediaAnimFor(c)} dur={c.dur} style={{left: 140, top: 330, width: 760, height: 780, border: '8px solid #111', transform: `rotate(${rot}deg) scale(${g})`}} intensity={c.spec.intensity} seed={c.index} />
       {c.scene.eyebrow ? (
-        <div style={{position: 'absolute', left: 660, top: 262, width: 250, height: 250, borderRadius: '50%', background: c.p.accent, color: c.p.onAccent, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 26, boxSizing: 'border-box', transform: `rotate(${12 - 20 * (1 - st)}deg) scale(${st})`, fontFamily: `"${c.theme.fonts.label.family}"`, fontWeight: 800, fontSize: 30, lineHeight: 1.05, border: '6px solid #111'}}>
+        <div style={{position: 'absolute', left: 660, top: 262, width: 250, height: 250, borderRadius: '50%', background: c.p.accent, color: c.p.onAccent, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 26, boxSizing: 'border-box', transform: `rotate(${12 - 20 * (1 - st)}deg) scale(${st})`, fontFamily: stack(c.theme.fonts.label.family), fontWeight: 800, fontSize: 30, lineHeight: 1.05, border: '6px solid #111'}}>
           {c.scene.eyebrow.toUpperCase()}
         </div>
       ) : null}
@@ -269,7 +270,7 @@ const CtaScene: React.FC<{c: SceneCtx}> = ({c}) => {
   const g = prog(f, 8, 18, t.cta === 'sticker' || t.cta === 'block' ? 'pop' : 'silk');
   const mm = m(c);
   const label = s.title ?? 'Shop now';
-  const btnBase: React.CSSProperties = {position: 'absolute', left: '50%', top: 1150, transform: `translateX(-50%) scale(${0.7 + 0.3 * g})`, opacity: g, fontFamily: `"${t.fonts.label.family}"`, fontWeight: 700, fontSize: 34, letterSpacing: '0.14em', textTransform: 'uppercase', whiteSpace: 'nowrap'};
+  const btnBase: React.CSSProperties = {position: 'absolute', left: '50%', top: 1150, transform: `translateX(-50%) scale(${0.7 + 0.3 * g})`, opacity: g, fontFamily: stack(t.fonts.label.family), fontWeight: 700, fontSize: 34, letterSpacing: '0.14em', textTransform: 'uppercase', whiteSpace: 'nowrap'};
   let btn: React.ReactNode;
   switch (t.cta) {
     case 'minimal':
@@ -311,7 +312,7 @@ const LogoScene: React.FC<{c: SceneCtx}> = ({c}) => {
   const g = prog(f, 4, 24, 'silk');
   const name = spec.brand.name;
   let mark: React.ReactNode;
-  const fs: React.CSSProperties = {fontFamily: `"${t.fonts.display.family}"`, fontWeight: t.fonts.display.weight as any, fontStyle: t.fonts.display.style, fontSize: Math.min(t.scale.hero, (W0 * 1.6) / Math.max(4, name.length)), color: p.ink, whiteSpace: 'nowrap', textTransform: t.fonts.display.transform === 'uppercase' ? 'uppercase' : undefined};
+  const fs: React.CSSProperties = {fontFamily: stack(t.fonts.display.family), fontWeight: t.fonts.display.weight as any, fontStyle: t.fonts.display.style, fontSize: Math.min(t.scale.hero, (W0 * 1.6) / Math.max(4, name.length)), color: p.ink, whiteSpace: 'nowrap', textTransform: t.fonts.display.transform === 'uppercase' ? 'uppercase' : undefined};
   switch (t.logoAnim) {
     case 'stamp':
       mark = <div style={{...fs, transform: `scale(${2 - g}) rotate(${(1 - g) * -10}deg)`, opacity: Math.min(1, g * 2)}}>{name}</div>;
@@ -342,8 +343,8 @@ const LogoScene: React.FC<{c: SceneCtx}> = ({c}) => {
       {spec.brand.logoUrl ? <img src={spec.brand.logoUrl} style={{width: 260, opacity: g, marginBottom: 40}} /> : null}
       {mark}
       <div style={{width: 120 * g, height: 2, background: p.accent, margin: '34px 0'}} />
-      {tag ? <div style={{fontFamily: `"${t.fonts.label.family}"`, fontWeight: t.fonts.label.weight as any, fontSize: t.scale.label, letterSpacing: `${t.fonts.label.tracking ?? 0.2}em`, textTransform: 'uppercase', color: p.muted, opacity: prog(f, 14, 20)}}>{tag}</div> : null}
-      {spec.brand.handle ? <div style={{position: 'absolute', top: 1400, fontFamily: `"${t.fonts.body.family}"`, fontSize: 32, color: p.muted, opacity: prog(f, 20, 20)}}>{spec.brand.handle}</div> : null}
+      {tag ? <div style={{fontFamily: stack(t.fonts.label.family), fontWeight: t.fonts.label.weight as any, fontSize: t.scale.label, letterSpacing: `${t.fonts.label.tracking ?? 0.2}em`, textTransform: 'uppercase', color: p.muted, opacity: prog(f, 14, 20)}}>{tag}</div> : null}
+      {spec.brand.handle ? <div style={{position: 'absolute', top: 1400, fontFamily: stack(t.fonts.body.family), fontSize: 32, color: p.muted, opacity: prog(f, 20, 20)}}>{spec.brand.handle}</div> : null}
     </AbsoluteFill>
   );
 };

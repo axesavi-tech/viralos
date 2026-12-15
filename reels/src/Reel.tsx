@@ -1,4 +1,5 @@
 import React, {useEffect, useState} from 'react';
+import {stack} from './engine/fonts';
 import {AbsoluteFill, Sequence, useCurrentFrame, continueRender, delayRender, Audio} from 'remotion';
 import {ReelSpec} from './engine/schema';
 import {themeById} from './themes';
@@ -35,7 +36,7 @@ const Captions: React.FC<{spec: ReelSpec}> = ({spec}) => {
   const words = cur.text.split(' ');
   const per = (cur.to - cur.from) / words.length;
   const active = Math.floor((f - cur.from) / per);
-  const box: React.CSSProperties = {position: 'absolute', left: SAFE.left, width: 1080 - SAFE.left - SAFE.right, top: 1300, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0 14px', fontFamily: `"${t.fonts.body.family}"`, fontWeight: 700, fontSize: 50, lineHeight: 1.3, textAlign: 'center'};
+  const box: React.CSSProperties = {position: 'absolute', left: SAFE.left, width: 1080 - SAFE.left - SAFE.right, top: 1300, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0 14px', fontFamily: stack(t.fonts.body.family), fontWeight: 700, fontSize: 50, lineHeight: 1.3, textAlign: 'center'};
   return (
     <div style={box}>
       {words.map((w, i) => {
@@ -44,7 +45,7 @@ const Captions: React.FC<{spec: ReelSpec}> = ({spec}) => {
         if (t.captionStyle === 'karaoke')
           return <span key={i} style={{color: on ? p.onAccent : '#fff', background: on ? p.accent : 'rgba(0,0,0,0.62)', padding: '2px 10px', margin: '3px 0', borderRadius: 8, opacity: said ? 1 : 0.7}}>{w}</span>;
         if (t.captionStyle === 'box') return <span key={i} style={{color: '#fff', background: 'rgba(0,0,0,0.78)', padding: '2px 10px', opacity: said ? 1 : 0.35}}>{w}</span>;
-        return <span key={i} style={{color: p.ink, fontStyle: 'italic', fontFamily: `"${t.fonts.display.family}"`, fontWeight: 400, textShadow: `0 1px 12px ${alpha(p.bg, 0.9)}`, opacity: said ? 1 : 0.3}}>{w}</span>;
+        return <span key={i} style={{color: p.ink, fontStyle: 'italic', fontFamily: stack(t.fonts.display.family), fontWeight: 400, textShadow: `0 1px 12px ${alpha(p.bg, 0.9)}`, opacity: said ? 1 : 0.3}}>{w}</span>;
       })}
     </div>
   );

@@ -1,0 +1,23 @@
+# Kathavi as a Shopify App Store app. Fill client_id from the Partner Dashboard, then: shopify app deploy
+client_id = "REPLACE_WITH_SHOPIFY_API_KEY"
+name = "Kathavi"
+application_url = "https://kathavi.com/api/shopify/install"
+embedded = false
+
+[access_scopes]
+scopes = "read_products,write_products"
+
+[auth]
+redirect_urls = ["https://kathavi.com/api/shopify/callback"]
+
+[webhooks]
+api_version = "2025-10"
+
+  [[webhooks.subscriptions]]
+  topics = ["app/uninstalled", "app_subscriptions/update"]
+  uri = "https://kathavi.com/api/shopify/webhooks"
+
+  # Mandatory privacy (GDPR) compliance topics, verified with HMAC; invalid signatures get 401
+  [[webhooks.subscriptions]]
+  compliance_topics = ["customers/data_request", "customers/redact", "shop/redact"]
+  uri = "https://kathavi.com/api/shopify/webhooks"

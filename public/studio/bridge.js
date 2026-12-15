@@ -25,7 +25,8 @@ function parseLoose(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)t
 
 /* ---- capabilities ---- */
 async function sampleCall(input,opts={}){await me();const images=[];for(const bl of (opts.images||[]).slice(0,6)){if(bl&&bl.size)images.push({media_type:bl.type||'image/jpeg',data:await b64(bl)})}
-  let r=await api('/api/ai',{json:{input,opts:{modelTier:opts.modelTier},action:opts.action,images}});
+  let brandId;try{brandId=window.VIRALOS&&window.VIRALOS.brand&&window.VIRALOS.brand()?.id}catch(e){}/* Release 1: brand memory travels with every prompt */
+  let r=await api('/api/ai',{json:{input,opts:{modelTier:opts.modelTier,brandId},action:opts.action,images}});
   /* long calls are queued on our server: wait for the answer (up to 5 minutes) */
   if(r.job){const t0=Date.now();let wait=1200;for(;;){await new Promise(x=>setTimeout(x,wait));wait=Math.min(3000,wait+300);let j;try{j=await api('/api/jobs/'+r.job)}catch(e){/* a hiccup while waiting is not a failure: keep waiting */if(e&&(e.status>=500||!e.status)&&Date.now()-t0<330000)continue;throw e}if(j.status==='done'&&j.result){r={...r,text:j.result.text||'',truncated:!!j.result.truncated};break}
     if(j.status==='failed')throw{code:'provider_error',message:(j.error||'The AI service did not answer.')+(j.refunded?' Your credits were refunded.':''),status:500};if(Date.now()-t0>330000)throw{code:'timeout',message:'The AI took too long to answer.'}}}if(r.balance!=null){window.VX_BAL=r.balance;try{VIRALOS.paintCredits()}catch(e){}}
@@ -38,7 +39,7 @@ const user={id:async()=>{await me();return WS},email:async()=>(await me()).user.
 const assets={async upload(blob,folder){const fd=new FormData();fd.append('file',blob,blob.name||('upload.'+((blob.type||'').split('/')[1]||'bin')));if(folder)fd.append('folder',folder);return api('/api/assets',{body:fd})},async list(){return{assets:[],usage:{}}},async delete(){}};
 const downloads={async save({filename,data}){const blob=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=filename||'download';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}};
 let audioEl=null;const ttsListeners=[];
-const tts={async speak(text,o={}){const t=Array.isArray(text)?text.map(x=>x.text).join(' '):String(text);const r=await api('/api/voice/speak',{json:{text:t.slice(0,4000),voiceId:o.voiceId||'stock'}});refresh();
+const tts={async speak(text,o={}){const t=Array.isArray(text)?text.map(x=>x.text).join(' '):String(text);const r=await api('/api/voice/speak',{json:{text:t.slice(0,4000),voiceId:o.voiceId||'stock',language:o.language||window.KV_VOICE_LANG||'en'}});refresh();
   const blob=await api(r.url);if(audioEl)audioEl.pause();audioEl=new Audio(URL.createObjectURL(blob));ttsListeners.forEach(f=>f({state:'speaking'}));await audioEl.play();await new Promise(res=>audioEl.onended=res);ttsListeners.forEach(f=>f({state:'idle',reason:'completed'}))},
   stop(){if(audioEl)audioEl.pause()},onState(f){ttsListeners.push(f)},setRate(){},pause(){audioEl&&audioEl.pause()},resume(){audioEl&&audioEl.play()}};
 const caps={sample,db,user,assets,downloads,tts};

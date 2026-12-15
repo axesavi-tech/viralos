@@ -125,7 +125,7 @@ function applyBrandToStudio(){const b=brand();if(!b||typeof KIT==='undefined')re
   if(typeof setCopy==='function')setCopy({brand:b.name||state.copy.brand,handle:b.handle||state.copy.handle});syncLogo();if(typeof drawLogoPreview==='function')drawLogoPreview();if(typeof queueThumbs==='function')queueThumbs()}catch(e){}}
 
 /* ============ Templates catalogue (from Vitrine) ============ */
-function tplList(kind){try{return TPL.filter(t=>!kind||t.kind===kind)}catch(e){return[]}}
+function tplList(kind){try{return TPL.filter(t=>(!kind||t.kind===kind)&&(window.KV_ALL_TPL||t.curated!==false))}catch(e){return[]}}
 function tplCatalog(){return['reel','post'].map(k=>k.toUpperCase()+' TEMPLATES: '+tplList(k).filter(t=>!t.multi||t.multi<2).map(t=>`${t.sig?'★':''}${t.id}=${t.name}`).join('; ')).join('\n')+'\nPrefer ★ Signature templates for reels, shorts and stories; vary them across the calendar.'}
 function tplFor(it){const want=['reel','short','story'].includes(it.format)?'reel':'post';const t=tplList(want).find(x=>x.id===it.template);return t||tplList(want).find(x=>!x.multi||x.multi<2)||tplList(want)[0]}
 

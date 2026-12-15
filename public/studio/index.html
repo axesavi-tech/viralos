@@ -9,6 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Italiana&family=Manrope:wght@300;400;500;600;700;800&family=Jost:wght@300;400;500;600&family=Syne:wght@600;700;800&family=DM+Serif+Display:ital@0;1&family=Cinzel:wght@400;600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="bridge.js"></script>
+<script src="bharat-fonts.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700&family=Noto+Serif+Devanagari:wght@400;700&family=Noto+Sans+Bengali:wght@400;700&family=Noto+Serif+Bengali:wght@400;700&family=Noto+Sans+Oriya:wght@400;700&family=Noto+Serif+Oriya:wght@400;700&family=Noto+Sans+Tamil:wght@400;700&family=Noto+Serif+Tamil:wght@400;700&family=Noto+Sans+Telugu:wght@400;700&family=Noto+Serif+Telugu:wght@400;700&family=Noto+Sans+Kannada:wght@400;700&family=Noto+Serif+Kannada:wght@400;700&family=Noto+Sans+Gujarati:wght@400;700&family=Noto+Serif+Gujarati:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
   /* Layout: three-pane studio — media & copy | live stage | template library */
@@ -274,10 +276,11 @@ button,input,select,textarea{font:inherit;color:inherit}
       </section>
       <div class="filters" id="filters">
         <button type="button" data-f="rec" aria-pressed="true">Best for my media</button>
-        <button type="button" data-f="reel" aria-pressed="false">Reels · 65</button>
-        <button type="button" data-f="post" aria-pressed="false">Posts · 55</button>
+        <button type="button" data-f="reel" aria-pressed="false">Reels</button>
+        <button type="button" data-f="post" aria-pressed="false">Posts</button>
         <button type="button" data-f="tr" aria-pressed="false">Trend · 30</button>
         <button type="button" data-f="bd" aria-pressed="false">Fashion &amp; lifestyle backdrops · 30</button>
+        <label class="kv-all" title="Kathavi shows its 100 best templates for your kind of product first"><input type="checkbox" id="kvAll"> Show all templates</label>
       </div>
       <div class="grid" id="grid"></div>
     </div>
@@ -1601,6 +1604,7 @@ function setCopy(o){Object.entries(o).forEach(([k,v])=>{if(v==null)return;state.
 let cards=[];
 function buildGrid(){const G=$('#grid');G.innerHTML='';cards=[];let list=allTpl();const f=state.filter;
   if(f==='reel'||f==='post')list=list.filter(t=>t.id==='custom'?false:t.kind===f);else if(f==='bd')list=TPL.filter(t=>t.set);else if(f==='tr')list=TPL.filter(t=>t.trend);else list=TPL.slice().sort((a,b)=>(state.scores[b.id]||0)-(state.scores[a.id]||0));
+  if(!window.KV_ALL_TPL)list=list.filter(t=>t.id==='custom'||t.curated!==false); /* Release 1: the curated 100 first */
   if(f==='rec'&&state.customMade)list.unshift(CUSTOM);
   list.forEach((tpl,idx)=>{const b=document.createElement('button');b.type='button';b.className='tpl';b.setAttribute('aria-current',tpl.id===state.sel);b.title=tpl.desc;
     const[W,H]=tpl.size;const tw=240,th=Math.round(tw*H/W);const cv=document.createElement('canvas');cv.width=tw;cv.height=th;
@@ -1850,6 +1854,7 @@ modal.addEventListener('click',e=>{if(e.target===modal&&!exporting)closeModal()}
 <script src="signature.js"></script>
 <script src="trendlab.js"></script>
 <script src="kc.js"></script>
+<script src="curated.js"></script>
 <script src="viralos.js"></script>
 <script src="hosted.js"></script>
 <script src="footage.js"></script>
@@ -1859,5 +1864,6 @@ modal.addEventListener('click',e=>{if(e.target===modal&&!exporting)closeModal()}
 <script src="outcomes.js"></script>
 <script src="create.js"></script>
 <script src="week.js"></script>
+<script src="release.js"></script>
 </body>
 </html>

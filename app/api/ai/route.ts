@@ -5,6 +5,7 @@ import { createJob } from "@/lib/jobs";
 import { lead } from "@/lib/engines";
 import { startResearch } from "@/lib/openai";
 import { openaiModelsFor } from "@/lib/engines";
+import { summarise, memoryPrompt, type Signal } from "@/lib/brandMemory";
 export const maxDuration = 300;
 const ACTIONS = /^[a-z_0-9]{1,24}$/;
 export const POST = route(async (req: Request) => {
@@ -19,7 +20,13 @@ export const POST = route(async (req: Request) => {
   const ch = await charge(c, action, 1, { model });
   const maxTokens = Math.min(16000, Number(b.opts?.maxTokens) || 12000);
   const claudeTools = research ? [{ type: process.env.ANTHROPIC_WEB_SEARCH_TOOL || "web_search_20250305", name: "web_search", max_uses: Math.min(10, Number(b.opts?.searches) || 8) }] : undefined;
-  const claudeReq = { model: research ? (s.providers.text_model || "claude-sonnet-5-5") : model, max_tokens: maxTokens, messages: toMessages(b.input, images), tools: claudeTools };
+  // brand memory: what this brand's owner approved, edited and turned down travels with every prompt about the brand
+  let system: string | undefined;
+  if (!research && /^[A-Za-z0-9_.:-]{1,120}$/.test(b.opts?.brandId || "")) {
+    const { data } = await c.sb.from("vx_brand_memory").select("kind,facet,value,note,created_at").eq("workspace_id", c.ws).eq("brand_id", b.opts.brandId).order("created_at", { ascending: false }).limit(500);
+    system = memoryPrompt(summarise((data || []) as Signal[])) || undefined;
+  }
+  const claudeReq = { model: research ? (s.providers.text_model || "claude-sonnet-5-5") : model, max_tokens: maxTokens, system, messages: toMessages(b.input, images), tools: claudeTools };
 
   // Research goes to the research engine (live web search, runs in the engine's background mode); if it can't start,
   // Claude with web search takes over through our worker. The job remembers the fallback in case the engine fails later.
@@ -41,7 +48,7 @@ export const POST = route(async (req: Request) => {
   }
   if (research) { await refund(c, ch.ref); throw new HttpError(503, "Live research is not available right now. You were not charged.", "worker_down"); }
   try {
-    const r = await complete(model, toMessages(b.input, images), { maxTokens });
+    const r = await complete(model, toMessages(b.input, images), { maxTokens, system });
     return json({ text: r.text, truncated: r.truncated, credits: ch.amount, balance: ch.balance });
   } catch (e) { await refund(c, ch.ref); throw e; }
 });

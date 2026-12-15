@@ -107,7 +107,7 @@ async function aiImage(it,st){const b=V.brand(),c=V.camp(),dir=c?.directions?.[c
   st.innerHTML=spin(photos.length?'Generating from your product photo…':'Generating…');
   let r=await X.api('/api/media/image',{json:{prompt,refUrls:photos.slice(0,1).map(p=>p.url),aspect:it.format==='story'?'9:16':'4:5'}});
   if(r.pending){const j=await X.job(r.job,(x,i)=>{st.innerHTML=spin(i<6?'Composing the image…':'Adding the final detail…')});if(j.status!=='done'||!j.result?.url)throw{message:(j.error||'The image did not finish.')+(j.refunded?' Your credits were refunded.':'')};r={...r,url:j.result.url}}
-  const file=await X.fileFromUrl(r.url,`day${String(it.n).padStart(2,'0')}-ai.png`);const a={kind:'image',blob:file,url:URL.createObjectURL(file),name:file.name,serverUrl:r.url,ai:true};
+  const file=await X.fileFromUrl(r.url,`day${String(it.n).padStart(2,'0')}-ai.png`);const a={kind:'image',blob:file,url:URL.createObjectURL(file),name:file.name,serverUrl:r.url,ai:true,fidelity:r.fidelity||null,original:photos[0]?.url||null}; /* Release 1: Product-True report travels with the image */
   const arr=V.Session.assets.get(it.id)||[];arr.push(a);V.Session.assets.set(it.id,arr);addToStudioMedia(file);
   st.textContent=r.fidelityNote||'AI image added. It is also available as media in the templates.';X.refresh()}
 const prevImages=V.AFTER.images;V.AFTER.images=(el,o)=>{if(prevImages)prevImages(el,o);
@@ -133,7 +133,7 @@ const prevVideo=V.AFTER.video;V.AFTER.video=(el,o)=>{if(prevVideo)prevVideo(el,o
     let done=0;const files=[];await Promise.all(jobs.map(async(id,i)=>{const j=await X.job(id,()=>{st.innerHTML=spin(`Rendering clips: ${done} of ${jobs.length} ready (2–6 minutes)…`)});done++;if(j.status==='done'){const f=await X.fileFromUrl(j.result.url,`scene-${i+1}.mp4`);files[i]=f}else V.notify(`Clip ${i+1} failed and was refunded: ${j.error||''}`)}));
     files.filter(Boolean).forEach(addToStudioMedia);st.textContent=`${files.filter(Boolean).length} clips added to your media in scene order. Switch to Economy and press Render.`});
   q('#vxVo').onclick=e=>run(S,e.target,async st=>{st.innerHTML=spin('Recording the voiceover…');const text=sc.map(s=>s.vo).filter(Boolean).join(' ');if(!text)throw{message:'This reel has no voiceover lines.'};
-    const r=await X.api('/api/voice/speak',{json:{text,voiceId:q('#vxVoice')?.value||'stock'}});const f=await X.fileFromUrl(r.url,'voiceover.mp3');V.Session.voices.set(it.id,{file:f,name:'AI voiceover'});X.refresh();V.rerender();V.notify('Voiceover added. Render to hear it.')});
+    const r=await X.api('/api/voice/speak',{json:{text,voiceId:q('#vxVoice')?.value||'stock',language:q('#kvVoLang')?.value||'en'}});const f=await X.fileFromUrl(r.url,'voiceover.mp3');V.Session.voices.set(it.id,{file:f,name:'AI voiceover'});X.refresh();V.rerender();V.notify('Voiceover added. Render to hear it.')});
   const face=q('#vxFace');let faceUrl=null;if(face)face.onchange=()=>run(S,null,async st=>{const f=face.files[0];if(!f)return;st.innerHTML=spin('Uploading photo…');faceUrl=(await X.uploadBlob(f,'faces')).url;q('#vxFaceN').textContent=f.name;st.textContent=''});
   const av=q('#vxAv');if(av)av.onclick=e=>run(S,e.target,async st=>{if(!faceUrl)throw{message:'Choose a face photo first.'};if(!q('#vxAvOk').checked)throw{message:'Confirm consent first.'};st.innerHTML=spin('Voicing the script…');
     const r=await X.api('/api/media/avatar',{json:{photoUrl:faceUrl,voiceId:q('#vxAvVoice').value,script:sc.map(s=>s.vo).join(' '),consent:true}});

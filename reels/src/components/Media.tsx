@@ -1,5 +1,8 @@
 import React from 'react';
-import {Img, Loop, OffthreadVideo, interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
+import {Img, Loop, OffthreadVideo, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+
+/** A relative path (samples/x.jpg) is a file in public/: resolve it, so render-service input props can name bundled files. */
+const resolve = (src?: string) => (src && !/^(https?:|data:|blob:|\/)/.test(src) ? staticFile(src) : src);
 import {isVideo, type Media} from '../engine/schema';
 import type {MediaAnim} from '../engine/types';
 import {prog} from '../engine/motion';
@@ -92,7 +95,7 @@ export const MediaBox: React.FC<Props> = ({media, anim, dur, style, radius, clip
   const contain = media?.fit === 'contain';
   const video = isVideo(media);
   const showClip = video && !(still && media?.poster);
-  const imgSrc = video ? media?.poster : media?.src;
+  const imgSrc = resolve(video ? media?.poster : media?.src);
 
   // The layer that carries the photo or clip. `fit` decides fill vs whole-product; the customer's zoom and focus
   // sit under the theme's camera move, so templates keep their motion and the product stays where they framed it.
@@ -101,7 +104,7 @@ export const MediaBox: React.FC<Props> = ({media, anim, dur, style, radius, clip
     if (showClip && !blur) {
       const trim = Math.round((media!.trimStart ?? 0) * fps);
       const clipFrames = media!.durationSec ? Math.max(1, Math.round(media!.durationSec * fps) - trim) : 0;
-      const v = <OffthreadVideo src={media!.src} muted trimBefore={trim || undefined} style={st} pauseWhenBuffering />;
+      const v = <OffthreadVideo src={resolve(media!.src)!} muted trimBefore={trim || undefined} style={st} pauseWhenBuffering />;
       return clipFrames ? <Loop durationInFrames={clipFrames} layout="none">{v}</Loop> : v;
     }
     return imgSrc ? <Img src={imgSrc} style={st} /> : null;

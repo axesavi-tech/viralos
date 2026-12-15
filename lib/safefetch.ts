@@ -21,7 +21,8 @@ export async function safeFetch(raw: string, maxBytes = 2_000_000, o: SafeOpts =
     if (!r.ok && !o.method) throw new Error(`The site answered ${r.status}.`);
     const reader = r.body!.getReader(); const chunks: Uint8Array[] = []; let n = 0;
     while (true) { const { done, value } = await reader.read(); if (done) break; n += value.length; if (n > maxBytes) break; chunks.push(value); }
-    return { url: url.toString(), html: new TextDecoder().decode(Buffer.concat(chunks)), status: r.status, headers: r.headers };
+    const bytes = Buffer.concat(chunks);
+    return { url: url.toString(), html: new TextDecoder().decode(bytes), bytes, truncated: n > maxBytes, status: r.status, headers: r.headers };
   }
   throw new Error("Too many redirects.");
 }

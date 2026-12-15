@@ -1,6 +1,7 @@
 import React from 'react';
+import {stack} from '../engine/fonts';
 import {useCurrentFrame} from 'remotion';
-import {fit, overflowLog, type FontSpec} from '../engine/fit';
+import {fit, overflowLog, INDIC, type FontSpec} from '../engine/fit';
 import {prog, EASE, type EaseName} from '../engine/motion';
 import type {TextAnim} from '../engine/types';
 
@@ -31,14 +32,14 @@ export const AnimatedText: React.FC<Props> = ({text, font, w, h, maxSize, minSiz
     overflowLog.push(text);
     console.log('QA_OVERFLOW ' + text);
   }
-  const lh = f.size * font.lineHeight;
+  const lh = f.size * f.lineHeight;
   const base: React.CSSProperties = {
-    fontFamily: `"${font.family}"`,
-    fontWeight: font.weight as any,
+    fontFamily: stack(font.family),
+    fontWeight: f.weight as any,
     fontStyle: font.style ?? 'normal',
     fontSize: f.size,
     lineHeight: `${lh}px`,
-    letterSpacing: font.tracking ? `${font.tracking}em` : undefined,
+    letterSpacing: f.tracking ? `${f.tracking}em` : undefined,
     color,
     whiteSpace: 'pre',
   };
@@ -61,7 +62,7 @@ export const AnimatedText: React.FC<Props> = ({text, font, w, h, maxSize, minSiz
       }
       case 'trackIn': {
         const p = prog(frame, s(li * 6), s(34), 'silk');
-        content = <span style={{letterSpacing: `${(font.tracking ?? 0) + (1 - p) * 0.25}em`, opacity: p}}>{line}</span>;
+        content = <span style={{letterSpacing: `${f.tracking + (f.tracking || !INDIC.test(line) ? (1 - p) * 0.25 : 0)}em`, opacity: p}}>{line}</span>;
         break;
       }
       case 'maskUp':

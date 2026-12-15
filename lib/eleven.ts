@@ -56,16 +56,19 @@ export function chunkScript(text: string, max = 2400) {
   return out;
 }
 
-export async function speak(voiceId: string, text: string, style: VoiceStyle, opts: { previous?: string; next?: string } = {}) {
-  const model = process.env.ELEVENLABS_MODEL_ID || "eleven_multilingual_v2";
-  const r = await fetch(`${EL}/text-to-speech/${voiceId}?output_format=mp3_44100_128`, {
+export type SpeakOpts = { previous?: string; next?: string; model?: string; languageCode?: string | null };
+export async function speak(voiceId: string, text: string, style: VoiceStyle, opts: SpeakOpts = {}) {
+  const model = opts.model || process.env.ELEVENLABS_MODEL_ID || "eleven_multilingual_v2";
+  const send = (withLang: boolean) => fetch(`${EL}/text-to-speech/${voiceId}?output_format=mp3_44100_128`, {
     method: "POST",
     headers: { "xi-api-key": elKey(), "Content-Type": "application/json", Accept: "audio/mpeg" },
     body: JSON.stringify({
       text,
       model_id: model,
-      previous_text: opts.previous || undefined,
-      next_text: opts.next || undefined,
+      ...(withLang && opts.languageCode ? { language_code: opts.languageCode } : {}),
+      // Eleven v3 does not take previous/next text; the other models use it to keep chunks sounding continuous
+      previous_text: model === "eleven_v3" ? undefined : opts.previous || undefined,
+      next_text: model === "eleven_v3" ? undefined : opts.next || undefined,
       voice_settings: {
         stability: style.stability,
         similarity_boost: style.similarity,
@@ -75,15 +78,18 @@ export async function speak(voiceId: string, text: string, style: VoiceStyle, op
       },
     }),
   });
+  let r = await send(true);
+  // a model that does not accept language_code answers 400/422: say it again and let the model detect the language
+  if (!r.ok && opts.languageCode && (r.status === 400 || r.status === 422)) r = await send(false);
   if (!r.ok) await fail(r, "ElevenLabs speech");
   return new Uint8Array(await r.arrayBuffer());
 }
 
-export async function speakScript(voiceId: string, script: string, style: VoiceStyle) {
+export async function speakScript(voiceId: string, script: string, style: VoiceStyle, voice: { model?: string; languageCode?: string | null } = {}) {
   const chunks = chunkScript(script);
   const bufs: Uint8Array[] = [];
   for (let i = 0; i < chunks.length; i++) {
-    bufs.push(await speak(voiceId, chunks[i], style, { previous: chunks[i - 1]?.slice(-400), next: chunks[i + 1]?.slice(0, 400) }));
+    bufs.push(await speak(voiceId, chunks[i], style, { previous: chunks[i - 1]?.slice(-400), next: chunks[i + 1]?.slice(0, 400), ...voice }));
   }
   const total = bufs.reduce((n, b) => n + b.length, 0);
   const out = new Uint8Array(total);
