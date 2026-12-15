@@ -1,0 +1,10 @@
+.rs{max-width:520px;margin:0 auto;padding:36px 22px 60px;min-height:100vh;display:flex;flex-direction:column;gap:14px;font:17px/1.55 var(--body)}
+.rs h1{font:400 clamp(28px,7vw,36px)/1.15 'Noto Serif','Noto Serif Devanagari','Noto Serif Tamil','Noto Serif Telugu','Noto Serif Bengali','Noto Serif Oriya','Noto Serif Kannada','Noto Serif Gujarati',var(--disp);margin:6px 0}
+.rs-tag{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0}
+.rs-mic{align-self:center;width:132px;height:132px;border-radius:999px;border:0;background:var(--ink);color:#fff;font:600 22px var(--mono);margin:18px 0 0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.rs-mic.on{background:#b3261e;box-shadow:0 0 0 10px color-mix(in srgb,#b3261e 22%,transparent)}.rs-mic[disabled]{opacity:.5}
+.rs-btn{min-height:52px;border-radius:12px;border:1px solid var(--ink);background:var(--ink);color:#fff;font:500 17px var(--body);cursor:pointer;padding:0 18px}
+.rs-btn.ghost{background:transparent;color:var(--ink);min-height:44px;margin-top:8px}.rs-btn[disabled]{opacity:.45}
+.rs blockquote{margin:0;padding:10px 14px;border-left:3px solid var(--sand);background:var(--panel);border-radius:0 10px 10px 0}
+.rs-type summary{cursor:pointer;color:var(--mute)}.rs-type textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:8px}
+.rs-muted{color:var(--mute);text-align:center;margin:0}.rs-err{color:#7d1a14}.rs-fine{font-size:13px;color:var(--mute);margin-top:auto}
