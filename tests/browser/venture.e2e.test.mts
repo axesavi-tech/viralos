@@ -101,6 +101,7 @@ test("Venture Room and respondent page work end to end", { skip: (!CHROME && "Ch
     await waitText("Women teachers in Pune");
     const approveDisabled = await page.evaluate(() => ([...document.querySelectorAll(".vr-lock button")].find((b) => (b as HTMLElement).innerText.startsWith("Approve")) as HTMLButtonElement).disabled);
     assert.equal(approveDisabled, true, "a big decision cannot be approved before the critic speaks");
+    assert.ok((await text()).includes("hear the critic first, then say why"), "the page says why Approve is unavailable");
 
     // 3. the critic, a reason, approve
     await clickText("button", "Hear the critic");

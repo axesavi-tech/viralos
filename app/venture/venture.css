@@ -42,6 +42,7 @@ textarea.vr-in{resize:vertical}.vr-in:focus{outline:2px solid var(--ink);outline
 .vr-critic{border-left:3px solid var(--sand);background:color-mix(in srgb,var(--sand) 14%,transparent);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
 .vr-critic.r-high{border-color:#b3261e}.vr-critic p{margin:4px 0}
 .vr-lock{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;margin-top:12px}
+.vr-hint{grid-column:1/-1;margin:0;font-size:13.5px;color:var(--sand-ink)}
 .vr-concepts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.vr-concepts textarea{grid-column:1/-1}
 .vr-concept{border:1px solid var(--line);border-radius:12px;padding:14px}.vr-concept h4{margin:0 0 6px;font:600 16px var(--body)}
 .vr-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:12px 0}.vr-row label{flex:1 1 180px}.vr-row .grow{flex:2 1 320px}
