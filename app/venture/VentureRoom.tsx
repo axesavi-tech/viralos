@@ -75,12 +75,12 @@ export default function VentureRoom() {
   return (
     <Shell>
       <aside className="vr-rail">
-        <a className="vr-logo" href="/studio">katha<i>vi</i></a>
+        <a className="vr-logo" href="/studio/index.html">katha<i>vi</i></a>
         <p className="vr-eyebrow">Your ventures</p>
         {list.map((x) => <button key={x.id} className={"vr-ven" + (x.id === id ? " on" : "")} onClick={() => { setId(x.id); setTab("journey"); }}><b>{x.name}</b><span>{x.stageName}{x.status !== "active" ? ` · ${x.status}` : ""}{x.pass ? " · Idea Pass" : ""}</span></button>)}
         <NewVenture onMade={async (vid) => { await loadList(); setId(vid); }} say={say} />
         {unused > 0 && <p className="vr-note">{unused} unused Idea Pass{unused > 1 ? "es" : ""}</p>}
-        <a className="vr-back" href="/studio">Content studio →</a>
+        <a className="vr-back" href="/studio/index.html">Content studio →</a>
       </aside>
       <main className="vr-main">
         {!v ? <p className="vr-muted">Loading…</p> : <>
