@@ -6,7 +6,10 @@
 set -euo pipefail
 REGION="${AWS_REGION:-ap-south-1}"
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
-FILES=("$@"); [ ${#FILES[@]} -eq 0 ] && FILES=($(ls "$ROOT"/supabase/migrations/00[4-9]_*.sql "$ROOT"/supabase/migrations/0[1-9][0-9]_*.sql 2>/dev/null | sort -u))
+# release migrations 004 onwards (a pattern with no match must not stop the script; works on macOS's bash 3.2)
+if [ $# -gt 0 ]; then FILES=("$@"); else FILES=($( (ls "$ROOT"/supabase/migrations/00[4-9]_*.sql "$ROOT"/supabase/migrations/0[1-9][0-9]_*.sql 2>/dev/null || true) | sort -u)); fi
+[ ${#FILES[@]} -gt 0 ] || { echo "No migrations found under $ROOT/supabase/migrations."; exit 1; }
+echo "Kathavi: applying ${#FILES[@]} migration file(s) in $REGION"
 IID="$(aws ec2 describe-instances --region "$REGION" --filters Name=tag:Name,Values=kathavi-supabase Name=instance-state-name,Values=running --query 'Reservations[0].Instances[0].InstanceId' --output text)"
 [ "$IID" = "None" ] || [ -z "$IID" ] && { echo "No running kathavi-supabase instance in $REGION."; exit 1; }
 echo "Database server: $IID ($REGION)"

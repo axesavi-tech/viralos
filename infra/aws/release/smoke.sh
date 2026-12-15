@@ -10,6 +10,12 @@ check "307|200" "$SITE/studio/index.html" "studio is protected"
 check "307|200" "$SITE/studio/release.js" "Release 1-2 studio module is served behind sign-in"
 check 200 "$SITE/studio/reels/fonts/noto-sans-oriya-oriya-400-normal.woff2" "Odia reel font"
 check 401 "$SITE/api/fidelity?asset=x" "product check needs sign-in"
+# Idea to story (rebuild Release 1)
+check "307|200" "$SITE/venture" "Venture Room is behind sign-in"
+check 401 "$SITE/api/ventures" "ventures API needs sign-in"
+check 200 "$SITE/i/abcdefghijklmnopqrstuvwxyz0123" "respondent page opens without sign-in"
+check 410 "$SITE/api/interview/abcdefghijklmnopqrstuvwxyz0123" "an unknown interview link is refused"
+check 404 "$SITE/api/interview/short" "a malformed interview link is refused"
 check 401 "$SITE/api/festive" "festive planner needs sign-in"
 check 401 "$SITE/api/lang/transcreate" "transcreation needs sign-in" -X POST -H 'content-type: application/json' -d '{}'
 check 401 "$SITE/api/shopify/webhooks" "Shopify webhook rejects a bad signature" -X POST -H 'content-type: application/json' -H 'x-shopify-topic: shop/redact' -H 'x-shopify-hmac-sha256: invalid' -d '{}'
