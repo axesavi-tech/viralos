@@ -4,6 +4,8 @@ export const EVENTS = [
   "studio_opened", "brand_created", "brand_dna_done", "campaign_planned", "asset_generated", "asset_edited", "asset_approved", "asset_rejected",
   "asset_published", "fidelity_checked", "fidelity_locked", "memory_signal", "template_used", "copy_generated", "voice_generated",
   "festive_planned", "whatsapp_exported", "catalogue_synced", "store_connected", "plan_viewed", "checkout_started", "partner_redeemed",
+  // Release 1 "Idea to story"
+  "venture_created", "venture_step", "venture_lock", "venture_stage", "interview_sent", "interview_answered", "canvas_exported",
 ] as const;
 export type EventName = (typeof EVENTS)[number];
 

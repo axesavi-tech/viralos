@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 /* Pages anyone can open; everything under /studio and the app APIs needs a session (APIs answer 401 themselves). */
-const PUBLIC = ["/", "/login", "/auth", "/legal", "/pricing", "/media"];
+const PUBLIC = ["/", "/login", "/auth", "/legal", "/pricing", "/media", "/i/"];
 
 export async function middleware(req: NextRequest) {
   // one address, one sign-in: www.kathavi.com goes to kathavi.com

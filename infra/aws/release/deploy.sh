@@ -10,11 +10,13 @@ step() { printf '\n\033[1m== %s\033[0m\n' "$1"; }
 
 step "Preflight"
 aws sts get-caller-identity --query Arn --output text
-[ -f "$HERE/release.env" ] || { echo "Missing $HERE/release.env (copy release.env.example and fill it in)."; exit 1; }
+# release.env is optional: keys already set in the Amplify console are kept as they are
+ENV_FILE="$HERE/release.env"; [ -f "$ENV_FILE" ] || { echo "No release.env: keeping the Amplify environment as it is."; ENV_FILE=""; }
 APP_ID="$(aws amplify list-apps --region "$REGION" --query "apps[?contains(repository, 'viralos')].appId | [0]" --output text)"
 [ "$APP_ID" = "None" ] && { echo "No Amplify app connected to the viralos repository in $REGION."; exit 1; }
 echo "Amplify app $APP_ID, branch $BRANCH"
 
+if [ "$SKIP_TESTS" = 0 ] && ! command -v npm >/dev/null; then echo "Node.js is not installed here: skipping local tests (CI already ran them on this commit)."; SKIP_TESTS=1; fi
 if [ "$SKIP_TESTS" = 0 ]; then
   step "Tests (unit, database, browser)"
   (cd "$ROOT" && npm ci --silent && npm run typecheck && npm test)
@@ -23,8 +25,9 @@ fi
 step "Database: backup, then migrations"
 AWS_REGION="$REGION" bash "$HERE/migrate.sh"
 
+if [ -n "$ENV_FILE" ]; then
 step "Amplify environment (merged with what is already there; nothing is removed)"
-python3 - "$HERE/release.env" "$REGION" "$APP_ID" "$BRANCH" <<'PY'
+python3 - "$ENV_FILE" "$REGION" "$APP_ID" "$BRANCH" <<'PY'
 import json, subprocess, sys
 env_file, region, app, branch = sys.argv[1:]
 new = {}
@@ -41,6 +44,7 @@ print("set:", ", ".join(sorted(new)) or "(nothing new)")
 missing = [k for k in ["VX_SERVER_SECRET", "VX_ENCRYPTION_KEY", "ANTHROPIC_API_KEY", "FAL_KEY", "ELEVENLABS_API_KEY"] if not merged.get(k)]
 if missing: print("warning: not set:", ", ".join(missing))
 PY
+fi
 
 step "Release"
 JOB="$(aws amplify start-job --region "$REGION" --app-id "$APP_ID" --branch-name "$BRANCH" --job-type RELEASE --query jobSummary.jobId --output text)"
@@ -51,4 +55,4 @@ done
 
 step "Smoke test"
 SITE_URL="$SITE" bash "$HERE/smoke.sh"
-echo; echo "Releases 1-2 are live on $SITE."
+echo; echo "The release is live on $SITE."

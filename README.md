@@ -67,11 +67,33 @@ Product Catalogue → Your stores. Each platform has its own adapter in `lib/com
   (`lib/whatsapp.ts`). Shopify App Store app (`lib/shopifyApp.ts`, `app/api/shopify/*`, `shopify.app.toml`).
 - Studio: `public/studio/release.js`, `bharat-fonts.js`, `curated.js`. Deploy: `infra/aws/release/README.md`.
 
+## Idea-to-market OS, Release 1 "Idea to story" (Jan–Mar 2027)
+Kathavi now starts upstream of content: a founder takes an idea through **Spark → Empathise → Define → Ideate → Story** in
+the **Venture Room** (`/venture`). Each stage applies a named design-thinking or storytelling method, ends in an artifact
+the founder approves, and closes only when its exit test passes. The content studio remains as the output step.
+- **Method** (`lib/venture/method.ts`): prompts, validators (no invented quotes, Mom Test questions, right script) and
+  exit tests. **Evidence Ledger** (`lib/venture/core.ts`): six evidence levels; synthetic answers never prove demand.
+- **Critic**: every big decision (idea card, problem statement, chosen concept, brand story) is argued against before
+  it locks; the decision log keeps the critic's case and the founder's reason (`vx_decisions`, append-only).
+- **Real interviews** (`lib/venture/interviews.ts`, `/i/[token]`): a private WhatsApp link per respondent, answers by
+  voice note (≤30 s, Sarvam speech to text, audio discarded) or text, in ten languages; consent first.
+- **Model router** (`lib/models/router.ts`): best model per task (Claude Opus at decisions, Sonnet for drafting, Haiku
+  for cheap steps, Sarvam for Indian languages, OpenAI as fallback), a 26-second budget per request, a rupee price on
+  every call (`vx_model_calls`) and a per-venture AI cap per plan that holds the 3x margin. Admins re-point tasks in
+  `vx_settings.router`.
+- **Sealed at rest** (`lib/venture/seal.ts`): ideas, claims, transcripts and decisions are AES-256-GCM sealed with a
+  per-venture key derived from `VX_ENCRYPTION_KEY`. The server can read them (it must send them to the AI models).
+- **Idea Pass** (₹1,999, one idea, 45 days) and **Founder** plan (₹2,499 a month): migration `006_r1_idea_to_story.sql`.
+- **Venture Canvas**: `/api/ventures/[id]/canvas`, a printable one-page record of approved decisions.
+- **Evaluation**: `npm run eval` runs 40 ventures (8 categories × 5 languages) on the real models and scores them
+  (release bar 85% rubric, zero safety failures). Needs `ANTHROPIC_API_KEY`; costs roughly ₹150–300 a run.
+
 ## Tests
 ```
-npm run test:unit      # fidelity, languages, festive, channels, memory, payments, stores
+npm run test:unit      # fidelity, languages, festive, channels, memory, payments, stores, venture method, router
 npm run test:db        # every migration on a real Postgres + row-level security checks
-npm run test:browser   # canvas font shim pixel test + studio end to end (needs Chrome)
+npm run test:browser   # canvas font pixel test, studio, Venture Room + respondent end to end (needs Chrome and `next build`)
+npm run eval           # Release 1 model evaluation on 40 ventures (needs API keys)
 cd reels && npm test && npx tsx scripts/indic-qa.mts   # reel engine + nine-language render QA
 ```
 ```

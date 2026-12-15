@@ -25,17 +25,17 @@ jobs:
       - run: sudo apt-get install -y -qq postgresql-client
       - run: npm ci
       - run: npm run typecheck
-      - name: Unit tests (fidelity, languages, festive, channels, memory, payments, stores)
+      - name: Unit tests (fidelity, languages, festive, channels, memory, payments, stores, the venture method and router)
         run: npm run test:unit
       - name: Database migrations + row-level security tests
         run: npm run test:db
-      - name: Browser tests (canvas fonts, studio end to end)
-        run: npm run test:browser
       - name: Production build
         env:
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:9
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ci
         run: npx next build
+      - name: Browser tests (canvas fonts, studio, Venture Room and respondent page end to end on the build)
+        run: npm run test:browser
       - name: Template curation is up to date
         run: npm run curate && git diff --exit-code public/studio/curated.js
 
