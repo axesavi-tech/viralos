@@ -8,5 +8,5 @@ const security = [
 ];
 export default {
   async headers() { return [{ source: "/:path*", headers: security }]; },
-  async redirects() { return [{ source: "/app", destination: "/studio/index.html", permanent: false }]; },
+  async redirects() { return [{ source: "/app", destination: "/studio/index.html", permanent: false }, { source: "/studio", destination: "/studio/index.html", permanent: false }]; },
 };

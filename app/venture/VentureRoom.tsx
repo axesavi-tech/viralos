@@ -75,12 +75,12 @@ export default function VentureRoom() {
   return (
     <Shell>
       <aside className="vr-rail">
-        <a className="vr-logo" href="/studio">katha<i>vi</i></a>
+        <a className="vr-logo" href="/studio/index.html">katha<i>vi</i></a>
         <p className="vr-eyebrow">Your ventures</p>
         {list.map((x) => <button key={x.id} className={"vr-ven" + (x.id === id ? " on" : "")} onClick={() => { setId(x.id); setTab("journey"); }}><b>{x.name}</b><span>{x.stageName}{x.status !== "active" ? ` · ${x.status}` : ""}{x.pass ? " · Idea Pass" : ""}</span></button>)}
         <NewVenture onMade={async (vid) => { await loadList(); setId(vid); }} say={say} />
         {unused > 0 && <p className="vr-note">{unused} unused Idea Pass{unused > 1 ? "es" : ""}</p>}
-        <a className="vr-back" href="/studio">Content studio →</a>
+        <a className="vr-back" href="/studio/index.html">Content studio →</a>
       </aside>
       <main className="vr-main">
         {!v ? <p className="vr-muted">Loading…</p> : <>
@@ -195,6 +195,7 @@ function Artifact({ a, v, id, busy, act }: any) {
       <textarea className="vr-in" rows={2} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={big ? "Why are you going ahead? (required for this decision)" : "Note for your decision log (optional)"} />
       <button className="vr-btn" disabled={!!busy || (big && (!crit || reason.trim().length < 10))} title={big && !crit ? "Hear the critic first" : ""}
         onClick={() => act("lock:" + a.id, () => api(`/api/ventures/${id}/lock`, { method: "POST", body: { artifactId: a.id, reason, ...(edit ? { edited: val } : {}) } }), "Approved and added to your decision log.")}>Approve{edit ? " my edit" : ""}</button>
+      {big && (!crit || reason.trim().length < 10) && <p className="vr-hint">{!crit ? "This is a big decision: hear the critic first, then say why you are going ahead." : `Say why you are going ahead, in a sentence (${Math.max(0, 10 - reason.trim().length)} more character${10 - reason.trim().length === 1 ? "" : "s"}).`}</p>}
     </div>}
   </div>;
 }

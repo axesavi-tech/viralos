@@ -17,7 +17,7 @@ async function post(url: string, headers: Record<string, string>, body: any, tim
 
 async function anthropic(t: Target, r: GenReq) {
   const res = await complete(t.model, [{ role: "user", content: r.prompt }], { maxTokens: r.maxTokens, system: r.system, timeoutMs: r.timeoutMs });
-  return { text: res.text, tokensIn: res.usage?.input_tokens || 0, tokensOut: res.usage?.output_tokens || 0 };
+  return { text: res.text, tokensIn: res.usage?.input_tokens || 0, tokensOut: res.usage?.output_tokens || 0, truncated: !!res.truncated };
 }
 
 async function openai(t: Target, r: GenReq) {
@@ -25,7 +25,7 @@ async function openai(t: Target, r: GenReq) {
   const j = await post("https://api.openai.com/v1/responses", { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
     { model: t.model, instructions: r.system, input: r.prompt, max_output_tokens: r.maxTokens, ...(r.json ? { text: { format: { type: "json_object" } } } : {}) }, r.timeoutMs);
   const text = (j.output || []).flatMap((o: any) => (o.type === "message" ? o.content || [] : [])).filter((c: any) => c.type === "output_text").map((c: any) => c.text).join("");
-  return { text, tokensIn: j.usage?.input_tokens || 0, tokensOut: j.usage?.output_tokens || 0 };
+  return { text, tokensIn: j.usage?.input_tokens || 0, tokensOut: j.usage?.output_tokens || 0, truncated: j.status === "incomplete" };
 }
 
 /** Sarvam chat (OpenAI-compatible). Auth header api-subscription-key. */
@@ -33,7 +33,7 @@ async function sarvam(t: Target, r: GenReq) {
   const key = process.env.SARVAM_API_KEY; if (!key) throw new Error("Sarvam is not configured");
   const messages = [...(r.system ? [{ role: "system", content: r.system }] : []), { role: "user", content: r.prompt }];
   const j = await post("https://api.sarvam.ai/v1/chat/completions", { "api-subscription-key": key }, { model: t.model, messages, max_tokens: r.maxTokens, temperature: 0.4 }, r.timeoutMs);
-  return { text: j.choices?.[0]?.message?.content || "", tokensIn: j.usage?.prompt_tokens || 0, tokensOut: j.usage?.completion_tokens || 0 };
+  return { text: j.choices?.[0]?.message?.content || "", tokensIn: j.usage?.prompt_tokens || 0, tokensOut: j.usage?.completion_tokens || 0, truncated: j.choices?.[0]?.finish_reason === "length" };
 }
 
 export const generate: Generate = async (t, r) => {

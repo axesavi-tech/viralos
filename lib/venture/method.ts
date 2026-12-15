@@ -261,10 +261,10 @@ export const STEPS_BY_STAGE: Record<string, string[]> = {
 /* ---------- the critic ---------- */
 export function criticPrompt(s: VentureState, kind: string, value: any) {
   return {
-    maxTokens: 700,
+    maxTokens: 1200,
     system: `You are Kathavi's critic. Your job is to argue against the founder's decision before it is locked, as a sharp, fair investor would. You are specific, never rude, and you never invent facts.\n${RULES}`,
     prompt: `The founder is about to lock this ${kind.replace(/_/g, " ")}:\n${JSON.stringify(value).slice(0, 6000)}\n\n${facts(s, { quotes: 20 })}\n
-Give the single strongest case against it, what evidence would change your mind, the risk level, and what is missing from the Evidence Ledger.
+Give the single strongest case against it (at most 60 words), what evidence would change your mind (at most 40 words), the risk level, and up to 4 short items missing from the Evidence Ledger. Write in the language of the decision.
 JSON shape: {"objection":"","would_change_my_mind":"","risk":"low|medium|high","missing_evidence":[""]}`,
   };
 }

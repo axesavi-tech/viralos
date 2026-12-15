@@ -32,7 +32,7 @@ export const costInr = (model: string, tin: number, tout: number, prices = PRICE
 };
 
 export type GenReq = { system?: string; prompt: string; maxTokens: number; timeoutMs: number; json: boolean };
-export type GenRes = { text: string; tokensIn: number; tokensOut: number };
+export type GenRes = { text: string; tokensIn: number; tokensOut: number; truncated?: boolean };
 export type Generate = (t: Target, r: GenReq) => Promise<GenRes>;
 export type Call = { task: string; provider: Provider; model: string; tokensIn: number; tokensOut: number; seconds: number; costInr: number; ok: boolean; error?: string };
 
@@ -68,19 +68,26 @@ export async function run(gen: Generate, o: RunOpts): Promise<RunResult> {
   const targets = [r.primary, ...(r.fallback ? [r.fallback] : [])];
   for (let ti = 0; ti < targets.length; ti++) {
     const t = targets[ti];
-    let prompt = o.prompt;
+    let prompt = o.prompt; let maxTokens = o.maxTokens;
     for (let attempt = 0; attempt < 2; attempt++) {
       const left = budget - (now() - start);
       const timeoutMs = Math.min(r.timeoutMs, left - 1000);
       if (timeoutMs < 5000) return finish();
-      if (spent + worstCase(t, (o.system?.length || 0) + prompt.length, o.maxTokens, prices) > cap) { if (!calls.length) throw new CapError(cap); return finish(); }
+      if (spent + worstCase(t, (o.system?.length || 0) + prompt.length, maxTokens, prices) > cap) { if (!calls.length) throw new CapError(cap); return finish(); }
       const t0 = now();
       try {
-        const res = await gen(t, { system: o.system, prompt, maxTokens: o.maxTokens, timeoutMs, json: r.json });
+        const res = await gen(t, { system: o.system, prompt, maxTokens, timeoutMs, json: r.json });
         const c = costInr(t.model, res.tokensIn, res.tokensOut, prices); spent += c;
         calls.push({ task: o.task, provider: t.provider, model: t.model, tokensIn: res.tokensIn, tokensOut: res.tokensOut, seconds: (now() - t0) / 1000, costInr: c, ok: true });
         if (!r.json) return { value: res.text, problems: [], calls, model: t.model };
-        let obj: any; try { obj = parseJson(res.text); } catch (e: any) { last = { value: null, problems: [e.message], model: t.model }; prompt = o.prompt + `\n\nYour last answer was not valid JSON (${e.message}). Return only the JSON object.`; continue; }
+        let obj: any; try { obj = parseJson(res.text); } catch (e: any) {
+          const why = res.truncated ? "the answer was cut off at the length limit" : !res.text.trim() ? "the answer was empty" : `not valid JSON (${e.message})`;
+          calls[calls.length - 1].error = "unusable: " + why;
+          if (!last || !(last as any).value) last = { value: null, problems: [why], model: t.model };
+          if (res.truncated) { maxTokens = Math.min(4000, Math.round(maxTokens * 1.8)); prompt = o.prompt + "\n\nBe concise: your last answer was too long and was cut off. Shorter sentences, same JSON shape."; }
+          else prompt = o.prompt + `\n\nYour last answer was ${why}. Return only the JSON object.`;
+          continue;
+        }
         const v = o.validate ? o.validate(obj) : { value: obj, problems: [] };
         last = { ...v, model: t.model };
         if (!v.problems.length) return { value: v.value, problems: [], calls, model: t.model };

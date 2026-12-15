@@ -101,6 +101,13 @@ test("router: admin overrides are validated", () => {
   assert.equal(o.routes.critic.primary.model, "gpt-5.2"); assert.equal(o.routes.critic.timeoutMs, ROUTES.critic.timeoutMs);
   assert.equal(o.routes.story_draft.primary.provider, "anthropic"); assert.deepEqual(o.prices["gpt-5.2"], [100, 800]); assert.equal(o.prices.bad, undefined);
 });
+test("router: a cut-off answer is retried with more room and logged as unusable", async () => {
+  const seen: any[] = [];
+  const g: Generate = async (_t: any, r: any) => { seen.push(r); return seen.length === 1 ? { text: '{"objection":"Teachers may not', tokensIn: 900, tokensOut: 1200, truncated: true } : { text: '{"ok":1}', tokensIn: 900, tokensOut: 300 }; };
+  const r = await run(g, { task: "critic", prompt: "x", maxTokens: 1200 });
+  assert.deepEqual(r.value, { ok: 1 }); assert.ok(seen[1].maxTokens > 1200); assert.match(seen[1].prompt, /cut off/);
+  assert.match(r.calls[0].error!, /cut off/);
+});
 test("parseJson tolerates fences and chatter", () => { assert.deepEqual(parseJson("Here:\n```json\n{\"a\":[1]}\n```"), { a: [1] }); assert.throws(() => parseJson("none")); });
 
 /* ---------- method validators ---------- */

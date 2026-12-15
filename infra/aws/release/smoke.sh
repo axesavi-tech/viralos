@@ -12,6 +12,7 @@ check 200 "$SITE/studio/reels/fonts/noto-sans-oriya-oriya-400-normal.woff2" "Odi
 check 401 "$SITE/api/fidelity?asset=x" "product check needs sign-in"
 # Idea to story (rebuild Release 1)
 check "307|200" "$SITE/venture" "Venture Room is behind sign-in"
+check "307|308" "$SITE/studio" "/studio goes to the studio"
 check 401 "$SITE/api/ventures" "ventures API needs sign-in"
 check 200 "$SITE/i/abcdefghijklmnopqrstuvwxyz0123" "respondent page opens without sign-in"
 check 410 "$SITE/api/interview/abcdefghijklmnopqrstuvwxyz0123" "an unknown interview link is refused"
