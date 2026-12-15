@@ -27,7 +27,7 @@ run() { # run a shell script on the server and print its output; fail if it fail
 
 run "sudo /usr/local/bin/kathavi-backup" "backup to S3 before migrating"
 for f in "${FILES[@]}"; do
-  b64="$(base64 -w0 "$f")"
+  b64="$(base64 < "$f" | tr -d '\n')"   # works on macOS and Linux
   run "echo '$b64' | base64 -d | sudo docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -q" "$(basename "$f")"
 done
 run "sudo docker exec supabase-db psql -U postgres -d postgres -tAc \"select string_agg(tablename, ', ' order by tablename) from pg_tables where schemaname='public' and tablename in ('vx_fidelity','vx_approvals','vx_events','vx_brand_memory','vx_partner_codes','vx_shopify_installs')\"" "release tables present"
